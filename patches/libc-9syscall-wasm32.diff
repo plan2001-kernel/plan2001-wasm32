@@ -1,5 +1,5 @@
 diff --git a/sys/src/libc/9syscall/mkfile b/sys/src/libc/9syscall/mkfile
-index 2b4f6e5895e6a1a8bbbb2028b3b7059600426972..8f16cf63300eb176e83ef100673f815dfd7af627 100644
+index 63bbdc62703849c80a8e971e6630558176e4f83d..7fb5e584c6cda355ffdcd438ca6529064c31dd0c 100644
 --- a/sys/src/libc/9syscall/mkfile
 +++ b/sys/src/libc/9syscall/mkfile
 @@ -2,11 +2,26 @@ NPROC=1
@@ -28,10 +28,10 @@ index 2b4f6e5895e6a1a8bbbb2028b3b7059600426972..8f16cf63300eb176e83ef100673f815d
 +		}
 +		if not {
  		{switch($objtype){
- 		case 68000 68020
- 			echo TEXT $i'(SB)', 1, '$0'
-@@ -147,8 +162,16 @@ install:V:
- 			echo RET
+ 		case amd64
+ 			j=$i
+@@ -26,8 +41,16 @@ install:V:
+ 			echo RETURN
  		}} > $i.s
  		$AS $i.s
 +		}

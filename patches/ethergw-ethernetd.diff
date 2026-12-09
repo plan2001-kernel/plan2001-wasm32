@@ -1,0 +1,18 @@
+diff --git a/sys/src/cmd/ethergw/mkfile b/sys/src/cmd/ethergw/mkfile
+index 281b2fc0a67ba3a99463f5aafe71b326544fd492..eafc3e02180b80b2b9e36a90e511d2011146338b 100644
+--- a/sys/src/cmd/ethergw/mkfile
++++ b/sys/src/cmd/ethergw/mkfile
+@@ -1,9 +1,9 @@
+ </$objtype/mkfile
+ 
+-# etherws, the WebSockets' end on a server: accountd's /account
+-# connections (README.md) from ../accounts; ethernetd, the browser
+-# machines' network, is plan2001-wasm32's
+-TARG=etherws
++# the wasm32 machines' network on a server (README.md): ethernetd,
++# its gateway, and etherws, the WebSockets' end for it; accountd's
++# connections from ../accounts
++TARG=ethernetd etherws
+ OFILES=conn.$O
+ LIB=/$objtype/lib/libwebauthn.a
+ BIN=/$objtype/bin/aux

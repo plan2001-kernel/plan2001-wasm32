@@ -1,0 +1,10 @@
+# The Plan2001 core this WASM32 port builds on: one commit of
+# plan2001-kernel/plan2001 (tools/core fetches it), whose assembled tree
+# (its tools/tree: 9front at its upstream/9front.lock, its patches and
+# files, its source reduction) is this repository's upstream.  NINEFRONT
+# is that commit's 9front lock COMMIT, checked when the core is fetched.
+# Change it on this repository's own schedule; then remake the patches
+# against the new core tree (patches/README).
+URL=https://github.com/plan2001-kernel/plan2001.git
+COMMIT=4273220286e8ee2e9fbfff58a0ffcca619822061
+NINEFRONT=d7e009b7866219fa6b2302941b939759ef2c2b68

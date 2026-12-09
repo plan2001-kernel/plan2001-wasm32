@@ -1,0 +1,32 @@
+#!/bin/bash
+# The locked Plan2001 core (upstream/plan2001.lock's COMMIT) as a checkout
+# of its own in build/core/COMMIT, from the cache
+# ($PLAN2001_CACHE/plan2001.git, default ~/.cache/plan2001; fetched when
+# COMMIT is missing).  Prints its directory.  Its tools (tools/tree,
+# tools/upstream, tools/distfiles, tools/test/authsrv ...) run there as in
+# the core's own repository.
+set -e
+here=$(cd "$(dirname "$0")" && pwd); root=$(dirname "$here")
+. "$root/upstream/plan2001.lock"
+case $COMMIT in *[!0-9a-f]*|'') echo "core: COMMIT is not a full SHA" >&2; exit 1;; esac
+[ ${#COMMIT} = 40 ] || { echo "core: COMMIT is not a full SHA" >&2; exit 1; }
+cache=${PLAN2001_CACHE:-$HOME/.cache/plan2001}/plan2001.git
+[ -d "$cache" ] || git init -q --bare "$cache"
+if ! git -C "$cache" cat-file -e "$COMMIT^{commit}" 2>/dev/null; then
+	echo "core: fetching $URL" >&2
+	git -C "$cache" fetch -q --no-tags "$URL" '+refs/heads/*:refs/heads/*'
+	git -C "$cache" cat-file -e "$COMMIT^{commit}" 2>/dev/null ||
+		git -C "$cache" fetch -q --no-tags "$URL" "$COMMIT" ||
+		{ echo "core: $COMMIT is not in $URL" >&2; exit 1; }
+fi
+out=$root/build/core/$COMMIT
+if [ ! -e "$out/.plan2001-core" ]; then
+	rm -rf "$out"; mkdir -p "$(dirname "$out")"
+	git clone -q --shared --no-checkout "$cache" "$out"
+	git -C "$out" -c advice.detachedHead=false checkout -q --detach "$COMMIT"
+	echo "$COMMIT" >"$out/.git/plan2001-core"
+	touch "$out/.plan2001-core"
+fi
+lock=$(sed -n 's/^COMMIT=//p' "$out/upstream/9front.lock")
+[ "$lock" = "$NINEFRONT" ] || { echo "core: $COMMIT locks 9front $lock, not NINEFRONT $NINEFRONT" >&2; exit 1; }
+echo "$out"

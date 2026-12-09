@@ -10,7 +10,7 @@
 set -e
 here=$(cd "$(dirname "$0")" && pwd); root=$(dirname "$(dirname "$here")")
 [ -x "${PLAN9:-}/bin/yacc" ] || { echo "hostcc: PLAN9 must name a plan9port with yacc" >&2; exit 2; }
-rel=$("$root/tools/release")
+rel=$("$("$root/tools/core")/tools/release")
 dt=$root/third_party/drawterm
 out=$root/build/host
 CC=${CC:-gcc}

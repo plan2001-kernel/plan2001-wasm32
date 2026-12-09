@@ -82,18 +82,10 @@ index 93831211ed36d325644878423cad2f23eaa306a0..7e877f3ae2261b4d67072feac5c44962
 + print "};\nint nsyscall = sizeof systab/sizeof systab[0];"
 +}'
 diff --git a/sys/src/9/port/portmkfile b/sys/src/9/port/portmkfile
-index 48739b94635a7140b6353c99ce682f2041636a18..39601652b8ea48139c31b88eef96225974715e69 100644
+index 0570ad5ccaafd4a156edccb87d294265b546f801..39601652b8ea48139c31b88eef96225974715e69 100644
 --- a/sys/src/9/port/portmkfile
 +++ b/sys/src/9/port/portmkfile
-@@ -1,4 +1,6 @@
--PORTFILES=`{../port/mkfilelist ../port}
-+# BootInfo configuration is opt-in. Boards with their own bootargs (or
-+# a rule importing another board's) must not also match port/bootargs.c.
-+PORTFILES=`{rc ../port/mkportlist}
- ^($PORTFILES)\.$O:R:	../port/\1.c
- 	$CC $CFLAGS -I. ../port/$stem1.c
- 
-@@ -42,7 +44,7 @@ nuke:V:	clean
+@@ -44,7 +44,7 @@ nuke:V:	clean
  
  %.$O:	/$objtype/include/u.h ../port/lib.h mem.h dat.h fns.h io.h ../port/pci.h ../port/error.h ../port/portdat.h ../port/portfns.h
  

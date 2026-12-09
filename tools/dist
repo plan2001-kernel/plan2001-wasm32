@@ -65,9 +65,9 @@ out=$d/root
 rm -rf "$out"; mkdir -p "$out"
 git -C "$root" archive tree | tar -x -C "$out"
 # what 9front's dist root has that is not one of its source's files at that
-# path (tools/distfiles), and the manuals' indexes as sys/man/mkfile's
+# path (the core's tools/distfiles), and the manuals' indexes as sys/man/mkfile's
 # indices makes them (secindex)
-"$here/distfiles" "$tree" "$out" wasm32
+"$("$here/core")/tools/distfiles" "$tree" "$out" wasm32
 for i in "$out"/sys/man/[0-9]; do
 	PATH=$PLAN9/bin:$PATH "$PLAN9/bin/rc" "$tree/sys/lib/man/secindex" "$i" >"$i/INDEX" ||
 		{ echo "dist: $i/INDEX" >&2; exit 1; }
@@ -110,7 +110,7 @@ mkdir -p "$g/fs" "$g/refs/heads" "$g/refs/remotes/origin"
 echo "$c" >"$g/refs/remotes/origin/tree"
 echo "$c" >"$g/refs/heads/tree"
 echo 'ref: refs/heads/tree' >"$g/HEAD"
-printf '[remote "origin"]\n\turl=https://github.com/plan2001-kernel/plan2001\n' >"$g/config"
+printf '[remote "origin"]\n\turl=https://github.com/plan2001-kernel/plan2001-wasm32\n' >"$g/config"
 git -C "$root" ls-tree -r --name-only tree | sed 's/^/T NOQID 0 /' >"$g/INDEX9"
 removed=$(git -C "$root" diff --name-only --diff-filter=D refs/9front/front tree | wc -l)
 # the proto: every file and directory, owned by sys as 9front's distproto has them (mkfs -U, the
