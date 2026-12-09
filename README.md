@@ -25,7 +25,7 @@ This README is this repository's specification. It is a separate, rarely updated
 The machine's Ethernet card (`#l0`, `etherwasm32.c`) is a WebSocket to its page's origin, `/ether` (`docs/network.md`).
 
 - **Local by default:** `tools/serve` gives the page a network, and `tools/gateway` (loopback only, Origin checked, no authentication; passt or TAP) is its switch. It runs like a real VM or hardware for demonstrating servers in the browser. Exposing it on a public network is the user's own responsibility, not a service this project provides.
-- **The public live image has no Ethernet:** its configuration gives no `front.ea`/`front.ws`, so the machine has no `ether0`.
+- **Elsewhere no Ethernet:** a page served from anywhere but loopback, the public live image included, gives `boot()` no gateway (`front.ws`), and without one `platform.js` makes no card (`front.ea`): the machine has no `ether0`. Room's page gives its own origin's gateway explicitly.
 
 ## Browser applications on a server's files (application mode)
 

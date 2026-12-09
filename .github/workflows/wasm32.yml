@@ -42,7 +42,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/bin"
           ln -s "$(command -v google-chrome || command -v chromium)" "$RUNNER_TEMP/bin/chromium"
-          PATH=$RUNNER_TEMP/bin:$PATH tools/test/run echo boot
+          PATH=$RUNNER_TEMP/bin:$PATH tools/test/run echo boot net
       - name: Logs
         if: failure()
         uses: actions/upload-artifact@v4
