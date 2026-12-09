@@ -6,5 +6,5 @@
 # Change it on this repository's own schedule; then remake the patches
 # against the new core tree (patches/README).
 URL=https://github.com/plan2001-kernel/plan2001.git
-COMMIT=61a38a42fc6c94876338469799f8600ddda011f4
+COMMIT=4273220286e8ee2e9fbfff58a0ffcca619822061
 NINEFRONT=d7e009b7866219fa6b2302941b939759ef2c2b68
