@@ -19,7 +19,7 @@ runs.
   what other architectures have in assembler is C on wasm32.
 - `sys/src/libc/wasm32`: what 386 has in assembler (main9, tas, atom,
   getfcr, setjmp, notejmp), and the system calls (C stubs,
-  `patches/9front/libc-9syscall-wasm32.diff`).  The rest of libc is
+  `patches/libc-9syscall-wasm32.diff`).  The rest of libc is
   9front's port, 9sys and fmt as they are.
 - On Linux 3c, 3l and 3a are built by `tools/hostcc/build`.
 
@@ -38,9 +38,10 @@ node tools/test/workerurl.mjs
 PLAN9=/path/to/plan9port tools/test/run bootinfo badblob oldheader echo riotouch disk
 ```
 
-The build assembles the locked 9front revision (`upstream/9front.lock`,
-`tools/upstream source`) from the upstream cache in `$PLAN2001_CACHE`
-(default `$HOME/.cache/plan2001`), fetched and verified on first use. Browser tests require Chromium. Network tests can use the
+The build assembles the locked Plan2001 core (`upstream/plan2001.lock`,
+`tools/core`) and its locked 9front revision from the caches in
+`$PLAN2001_CACHE` (default `$HOME/.cache/plan2001`), fetched and verified
+on first use, then this repository's layer over it (`tools/tree`). Browser tests require Chromium. Network tests can use the
 isolated `tools/gateway -n`; Internet access additionally needs passt or
 a configured TAP. `tools/hostcc/build` builds only 3c/3l/3a, not native
 AMD64 tools.

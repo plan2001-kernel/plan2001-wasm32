@@ -1,0 +1,55 @@
+name: WASM32 live image
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PLAN9: ${{ github.workspace }}/../plan9port
+      PLAN2001_CACHE: ${{ github.workspace }}/../plan2001-cache
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Locked core and 9front caches
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.PLAN2001_CACHE }}
+          key: sources-${{ hashFiles('upstream/plan2001.lock') }}
+          restore-keys: sources-
+      - name: plan9port
+        id: p9p
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.PLAN9 }}
+          key: plan9port-${{ runner.os }}-1
+      - name: Build plan9port
+        if: steps.p9p.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libx11-dev libxt-dev libxext-dev libfontconfig1-dev
+          git clone -q --depth 1 https://github.com/9fans/plan9port "$PLAN9"
+          cd "$PLAN9" && ./INSTALL >install.log 2>&1 || { tail -40 install.log; exit 1; }
+      - name: Assemble the tree on the locked core
+        run: tools/tree
+      - name: Build the live image and boot it in Chromium
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          ln -s "$(command -v google-chrome || command -v chromium)" "$RUNNER_TEMP/bin/chromium"
+          PATH=$RUNNER_TEMP/bin:$PATH tools/test/run echo boot
+      - name: Logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wasm32-logs-${{ github.run_id }}
+          path: |
+            build/*.log
+            build/test/*.log
+          if-no-files-found: ignore
+          retention-days: 7

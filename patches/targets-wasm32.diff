@@ -1,0 +1,53 @@
+diff --git a/sys/src/mkfile.proto b/sys/src/mkfile.proto
+index 8328b5e78b86b9ae867be64261b5ad4bf76363a3..19a88356035a85024c8f8fd547d149ce9ae85be2 100644
+--- a/sys/src/mkfile.proto
++++ b/sys/src/mkfile.proto
+@@ -2,8 +2,8 @@
+ # common mkfile parameters shared by all architectures
+ #
+ 
+-OS=67
+-CPUS=amd64 arm64
++OS=367
++CPUS=amd64 arm64 wasm32
+ CFLAGS=-FTVw
+ LEX=lex
+ YACC=yacc
+diff --git a/sys/src/9/mkfile b/sys/src/9/mkfile
+index c2c973f6317ab06e5dfd521712002e4e5f2d13d9..ae091748358e53e6a28c208080ea5935e1b2fa65 100644
+--- a/sys/src/9/mkfile
++++ b/sys/src/9/mkfile
+@@ -2,6 +2,7 @@ ARCH=\
+ 	arm64\
+ 	bcm64\
+ 	pc64\
++	wasm32\
+ 
+ 
+ all:V:
+diff --git a/sys/src/cmd/cc/mkfile b/sys/src/cmd/cc/mkfile
+index ed6e8bcb905a5661b5392aae198360b3c0a02f00..77e9775379ab25ae00fd4d9bb7ce2ad0f63bac53 100644
+--- a/sys/src/cmd/cc/mkfile
++++ b/sys/src/cmd/cc/mkfile
+@@ -28,7 +28,7 @@ YFILES=cc.y\
+ 
+ CLEANFILES=$LIB
+ 
+-CURCC=6c 7c
++CURCC=6c 7c 3c
+ OTHERCC=
+ 
+ </sys/src/cmd/mklib
+diff --git a/sys/src/libmp/mkfile b/sys/src/libmp/mkfile
+index d0ba6f3e1df2451c1d32c6067f4cdfedb43adfcb..2bfe577be77c8a9903d71cbd9489f573200356f9 100644
+--- a/sys/src/libmp/mkfile
++++ b/sys/src/libmp/mkfile
+@@ -50,6 +50,7 @@ $O.bigtest: bigtest.$O /$objtype/lib/libmp.a
+ allout:
+ 	objtype=amd64; mk; mk 6.test 6.bigtest
+ 	objtype=arm64; mk; mk 7.test 7.bigtest
++	objtype=wasm32; mk; mk 3.test 3.bigtest
+ 
+ cleanout:
+-	rm -f [67].* *.[67]
++	rm -f [367].* *.[367]

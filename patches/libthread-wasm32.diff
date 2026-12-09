@@ -1,5 +1,5 @@
 diff --git a/sys/src/libthread/mkfile b/sys/src/libthread/mkfile
-index f392943fa1276b6a59d0e12990db9a8857c51704..0eeb88e5647368fabbdf49843fbbba4ed3962fb3 100644
+index 2ec0d4843b3c0a92253cb8ef9a0afcaa247e2aa6..720fe93e9d2288151301a70ebc420a916ea6752f 100644
 --- a/sys/src/libthread/mkfile
 +++ b/sys/src/libthread/mkfile
 @@ -2,8 +2,12 @@
@@ -27,10 +27,10 @@ index f392943fa1276b6a59d0e12990db9a8857c51704..0eeb88e5647368fabbdf49843fbbba4e
 -	sched.$O\
  
  CFILES=\
- 	386.c\
-@@ -70,6 +72,13 @@ all:V:	$LIB sched.$objtype.acid channel.$objtype.acid
- spim.$O:	mips.c
- 	$CC $CFLAGS -o $target mips.c
+ 	amd64.c\
+@@ -63,6 +65,13 @@ HFILES=\
+ 
+ all:V:	$LIB sched.$objtype.acid channel.$objtype.acid
  
 +wasm32.$O:	wasm32/wasm32.c
 +	$CC $CFLAGS -I. -o $target wasm32/wasm32.c

@@ -1,0 +1,16 @@
+# This repository's patches over the locked Plan2001 core's assembled tree
+# (upstream/plan2001.lock; tools/tree), applied in this order by the core's
+# tools/upstream assemble.  Each names the exact core-tree blobs it was
+# made from and makes (git diff --full-index); README says what each does.
+#
+# patch				class		upstream status
+libc-9syscall-wasm32.diff	wasm32		local
+libthread-wasm32.diff		wasm32		local
+spawn-wasm32.diff		wasm32		local
+riow-spawn.diff			wasm32		local
+syscall-tab.diff		wasm32		local
+native-syscall-contract.diff	wasm32		local
+touchscreen.diff		wasm32		local
+inst-bootsetup-9fat.diff	wasm32		local
+ethergw-ethernetd.diff		wasm32		local
+targets-wasm32.diff		wasm32		local

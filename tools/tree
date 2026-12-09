@@ -1,0 +1,17 @@
+#!/bin/bash
+# The tree Plan2001-wasm32 is built in: the locked Plan2001 core's own
+# tree (tools/core; its tools/tree: 9front, its patches and files, its
+# source reduction) and over it this repository's layer, with the core's
+# own tools/upstream: patches/series (each patch applied only to the exact
+# core-tree file it was made from) and this repository's new files under
+# sys/, rc/ and wasm32/ (one that would replace a core-tree file stops the
+# assembly).  The tree made anew.
+#   tools/tree [DIR]	default build/tree
+set -e
+here=$(cd "$(dirname "$0")" && pwd); root=$(dirname "$here")
+out=${1:-$root/build/tree}
+core=$("$here/core")
+"$core/tools/tree" "$out" >/dev/null
+PLAN2001_LAYER=$root PLAN2001_PATCHES=$root/patches PLAN2001_OWN="sys/ rc/ wasm32/" PLAN2001_CLASSES="wasm32" \
+	"$core/tools/upstream" assemble "$out"
+echo "tree: $out"

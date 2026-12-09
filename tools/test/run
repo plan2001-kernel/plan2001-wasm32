@@ -155,12 +155,12 @@ want pageini $names && PLAN9INI='secstore=tcp!relay!5356' run pageini '["/bin/rc
 want pageini $names && run pageini0 '["/bin/rc", "-c", "echo secstore $secstore; echo done"]'
 
 # the network: the machine's Ethernet to tools/gateway -n on the port tools/serve's relay goes to
-# (GATEWAY) - a network of its own, 10.0.2.0/24, DHCP - and in it tools/test/authsrv on 10.0.2.2: the
+# (GATEWAY) - a network of its own, 10.0.2.0/24, DHCP - and in it the core's tools/test/authsrv on 10.0.2.2: the
 # auth server (567) and secstore (5356).  Each test configures its card as 9front's termrc does
 # (ip/ipconfig: DHCP, auth= from it) and starts cs
 gateway() {	# up or down
 	if [ $1 = up ]; then
-		"$root/tools/gateway" -p 18099 -n -- "$here/authsrv" 10.0.2.2 glenda=gpassword bootes=bpassword secstore:glenda=spassword >>"$root/build/test/gateway.log" 2>&1 &
+		"$root/tools/gateway" -p 18099 -n -- "$("$root/tools/core")/tools/test/authsrv" 10.0.2.2 glenda=gpassword bootes=bpassword secstore:glenda=spassword >>"$root/build/test/gateway.log" 2>&1 &
 		gwpid=$!
 		trap 'kill $gwpid 2>/dev/null' EXIT
 		export GATEWAY=18099

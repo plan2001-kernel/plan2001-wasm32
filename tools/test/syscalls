@@ -49,7 +49,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--archives', type=pathlib.Path)
     args = ap.parse_args()
-    release = pathlib.Path(subprocess.check_output([str(ROOT / 'tools/release')], text=True).strip())
+    core = pathlib.Path(subprocess.check_output([str(ROOT / 'tools/core')], text=True).strip())
+    release = pathlib.Path(subprocess.check_output([str(core / 'tools/release')], text=True).strip())
     # patchatut tiedostot kootusta puusta (build/tree voi olla vanhentunut)
     with tempfile.TemporaryDirectory(prefix='syscalls-tree-') as puu:
         subprocess.run([str(ROOT / 'tools/tree'), puu], check=True, stdout=subprocess.DEVNULL)

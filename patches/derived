@@ -1,7 +1,7 @@
 # Plan2001 files made from an upstream file and changed for wasm32's
 # machine (no MMU, no scheduler of its own, programs as WebAssembly):
-# tools/upstream check and update list each origin's upstream commits since
-# the lock, to review into the copy.
+# when the core's lock moves (upstream/plan2001.lock), review each origin's
+# changes in the core tree into the copy.
 # copy					origin
 sys/src/9/wasm32/proc.c			sys/src/9/port/proc.c
 sys/src/9/wasm32/sysproc.c		sys/src/9/port/sysproc.c

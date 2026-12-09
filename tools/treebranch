@@ -1,0 +1,64 @@
+#!/bin/bash
+# The tree branch: the machine's whole source, a snapshot - 9front's
+# source at the core's upstream/9front.lock COMMIT (its files, from the
+# upstream cache; not its history) assembled as tools/tree assembles it
+# (the locked core's tools/upstream assemble: its patches, files and
+# source reduction; then this repository's layer), without 9front's
+# off-topic files (the core's tools/dist.deny).  Its root is the
+# machine's /: the installer copies it with /dist/9front/.git, and
+# bind -ac /dist/9front / makes / its work tree, as on 9front.  A commit a
+# run when the source has changed, onto the branch's last (the first has
+# none).  Nothing in the work tree is touched (a worktree of its own, in
+# build/).
+#   tools/treebranch	[TREEMSG: more lines for the commit's message]
+set -e
+here=$(cd "$(dirname "$0")" && pwd); root=$(dirname "$here")
+cd "$root"
+core=$("$here/core")
+. "$core/upstream/9front.lock"
+"$core/tools/upstream" source >/dev/null
+cache=${PLAN2001_CACHE:-$HOME/.cache/plan2001}/9front.git
+git fetch -q --no-tags "$cache" "+refs/heads/$BRANCH:refs/9front/$BRANCH"
+git cat-file -e "$COMMIT^{commit}" || { echo "treebranch: $COMMIT is not in $cache" >&2; exit 1; }
+git update-ref refs/9front/front "$COMMIT"
+base=$COMMIT
+parent=$(git rev-parse -q --verify refs/heads/tree || true)
+main=$(git rev-parse --short HEAD)
+. "$root/upstream/plan2001.lock"
+wt=$root/build/treebranch
+git worktree remove --force "$wt" 2>/dev/null || rm -rf "$wt"
+git worktree prune
+git worktree add -q --detach "$wt" "$base"
+trap 'git worktree remove --force "$wt" 2>/dev/null || true' EXIT
+# the core's patches, files and reduction, then this repository's layer, as tools/tree lays them
+"$core/tools/upstream" assemble "$wt"
+PLAN2001_LAYER=$root PLAN2001_PATCHES=$root/patches PLAN2001_OWN="sys/ rc/ wasm32/" PLAN2001_CLASSES="wasm32" \
+	"$core/tools/upstream" assemble "$wt"
+# 9front's off-topic files
+(cd "$wt" && git ls-files) | python3 -I -c '
+import re, sys
+deny = [re.compile(l.strip()) for l in open(sys.argv[1]) if l.strip() and not l.startswith("#")]
+for f in sys.stdin:
+	f = f.rstrip("\n")
+	if any(d.search("/" + f) for d in deny):
+		print(f)
+' "$core/tools/dist.deny" | (cd "$wt" && xargs -r git rm -q --)
+git -C "$wt" add -A
+tree=$(git -C "$wt" write-tree)
+if [ -n "$parent" ] && [ "$(git rev-parse "$parent^{tree}")" = "$tree" ]; then
+	echo "treebranch: tree is $(git rev-parse --short "$parent"): no change"
+	exit 0
+fi
+parents=()
+[ -z "$parent" ] || parents=(-p "$parent")
+msg="Plan2001-wasm32 $main over Plan2001 ${COMMIT:0:9} and 9front $(git rev-parse --short "$base")
+
+The machine's source: 9front's (the core's upstream/9front.lock: $base), the Plan2001 core's
+($COMMIT) and Plan2001-wasm32's main $main over it (tools/treebranch), without 9front's
+off-topic files."
+[ -z "${TREEMSG:-}" ] || msg="$msg
+
+$TREEMSG"
+c=$(git commit-tree "$tree" "${parents[@]}" -m "$msg")
+git update-ref refs/heads/tree "$c"
+echo "treebranch: tree is $(git rev-parse --short "$c") (over 9front's: $(git diff --shortstat "$base" "$c"))"
