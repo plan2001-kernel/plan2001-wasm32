@@ -1144,7 +1144,8 @@ async function workerurl() {
 }
 
 export async function boot(url, front = {}) {
-	front = { ...front, ea: front.ea ?? etheraddr() };
+	/* an Ethernet card only with a gateway (front.ws): a page without one has no ether0 */
+	front = { ...front, ea: front.ea ?? (front.ws ? etheraddr() : undefined) };
 	/* the kernel: a URL, or its bytes (the disk's: diskboot) */
 	const module = typeof url === 'string' ? await WebAssembly.compileStreaming(fetch(url)) : await WebAssembly.compile(url);
 	/*

@@ -272,8 +272,8 @@ document.addEventListener('paste', (e) => {
  */
 const bios = (() => { try { return JSON.parse(localStorage.getItem('plan9-wasm32 bios') ?? '{}') ?? {}; } catch (e) { return {}; } })();
 /*
- * the site's network (docs/network.md): always connected, no passkey.  The gateway at this
- * origin's /ether takes the card as it is; plan9.ini has no netauth=.
+ * the local network (docs/network.md): on loopback always connected, no passkey.  The gateway
+ * takes the card as it is; plan9.ini has no netauth=.  Elsewhere there is no card.
  */
 window.plan9net ??= 'open';
 const bootdev = q.get('boot') ?? (bios.disk === false || (bios.order ?? [])[0] === 'cd' && bios.cd !== false ? 'net' : null);
@@ -348,15 +348,16 @@ await boot(fromdisk ? fromdisk.kernel : '9wasm32.wasm', {
 	drawn: () => document.body.classList.remove('booting'),
 	screen: (([w, h]) => ({ w: Number(w) || ((q.get('console') === '1') ? 800 : innerWidth), h: Number(h) || ((q.get('console') === '1') ? 600 : innerHeight) }))((q.get('screen') ?? '').split('x')),
 	/*
-	 * the machine's network: this origin's own gateway (its Ethernet's
-	 * frames: /ether), nothing a URL can change (a page pointed elsewhere
-	 * would be a man in the middle).  https: wss on this host; http only
-	 * on loopback, the next port (tools/serve's relay: offline and the
-	 * tests)
+	 * the machine's network: only on loopback, the next port (tools/serve's
+	 * relay to tools/gateway: local use and the tests), as a VM's or a
+	 * PC's own card.  A page served from anywhere else, the public live
+	 * image included, has no Ethernet card (no ws, no ea: no ether0).
+	 * Nothing a URL can change (a page pointed elsewhere would be a man in
+	 * the middle); exposing a gateway beyond loopback is the user's own
+	 * change and responsibility (README.md, docs/network.md)
 	 */
-	ws: location.protocol === 'https:' ? `wss://${location.host}`
-		: /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname) ? `ws://${location.hostname}:${location.port ? +location.port + 1 : 8081}`
-		: 'ws://0.0.0.0:0',
+	ws: /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname) ? `ws://${location.hostname}:${location.port ? +location.port + 1 : 8081}`
+		: undefined,
 	ticket: null,
 	failfork: Number(q.get('failfork')) || 0,
 	failhelper: Number(q.get('failhelper')) || 0,
